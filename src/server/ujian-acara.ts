@@ -24,6 +24,7 @@ export async function GET(request: Request) {
           .orderBy(desc(examEvents.occurredAt));
         return ok({ daftar: rows });
       }
+      await requireRole("guru", "admin");
       if (!examId) bad("Tentukan ujian yang ingin ditinjau.");
       const rows = await tx
         .select({ acara: examEvents, siswa: users.name, nilai: examAttempts.score, total: examAttempts.total })
@@ -53,6 +54,7 @@ export async function PATCH(request: Request) {
         if (!rows[0]) notFound("Catatan tidak ditemukan.");
         return ok({ acara: rows[0] });
       }
+      await requireRole("guru", "admin");
       const rows = await tx
         .update(examEvents)
         .set({ reviewed: body.tinjau === true, teacherNote: str(body.catatanGuru).slice(0, 500) })

@@ -1,6 +1,6 @@
 import { cocok, tanpaKunci } from "@/lib/isian";
 import { lewatWaktu } from "@/lib/aturan";
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { classes, enrollments, examAttempts, examEvents, exams, mistakeLogs, practiceLogs, questions } from "@/db/schema";
 import { requireRole } from "@/lib/auth";
 import { withTenant } from "@/db/tenant";
@@ -44,11 +44,17 @@ export async function GET(request: Request) {
           serverNow: new Date().toISOString(),
         });
       }
-      // Soal untuk perangkat siswa: teks soal + opsi sesuai urutan acak. Kunci jawaban TIDAK ikut.
-      const bank = await tx
-        .select()
-        .from(questions)
-        .where(sql`id = any(${sql.raw(`array['${attempt.order.join("','")}']::uuid[]`)})`);
+      // Soal untuk perangkat siswa: hanya kolom teks soal + opsi sesuai urutan acak. Kunci jawaban TIDAK ditarik.
+      const bank = attempt.order.length === 0
+        ? []
+        : await tx
+            .select({
+              id: questions.id,
+              stem: questions.stem,
+              options: questions.options,
+            })
+            .from(questions)
+            .where(inArray(questions.id, attempt.order));
       const soalSiswa = attempt.order.map((qid) => {
         const q = bank.find((b) => b.id === qid);
         if (!q) return { id: qid, stem: "Soal tidak tersedia", options: [] as string[] };
@@ -110,10 +116,15 @@ export async function POST(request: Request) {
         }
 
         // acak urutan soal dan opsi; kunci jawaban TIDAK dikirim ke perangkat siswa
-        const bank = await tx
-          .select()
-          .from(questions)
-          .where(sql`id = any(${sql.raw(`array['${exam.questionIds.join("','")}']::uuid[]`)})`);
+        const bank = exam.questionIds.length === 0
+          ? []
+          : await tx
+              .select({
+                id: questions.id,
+                options: questions.options,
+              })
+              .from(questions)
+              .where(inArray(questions.id, exam.questionIds));
         const order = exam.shuffleQuestions
           ? shuffle(exam.questionIds).filter((qid) => bank.some((b) => b.id === qid))
           : exam.questionIds.filter((qid) => bank.some((b) => b.id === qid));
@@ -210,7 +221,12 @@ type Tx = Parameters<Parameters<typeof withTenant>[1]>[0];
 async function gradeAttempt(tx: Tx, attempt: typeof examAttempts.$inferSelect) {
   const expired = new Date(attempt.expiresAt).getTime() <= Date.now();
   const exam = (await tx.select().from(exams).where(eq(exams.id, attempt.examId)).limit(1))[0];
-  const bank = await tx.select().from(questions).where(sql`id = any(${sql.raw(`array['${attempt.order.join("','")}']::uuid[]`)})`);
+  const bank = attempt.order.length === 0
+    ? []
+    : await tx
+        .select()
+        .from(questions)
+        .where(inArray(questions.id, attempt.order));
   let score = 0;
   const perSoal: { questionId: string; topik: string; benar: boolean }[] = [];
   for (const qid of attempt.order) {

@@ -1,5 +1,6 @@
-const CACHE = "cendekarya-v1";
+const CACHE = "cendekarya-v2";
 const SHELL = ["/", "/login", "/offline.html", "/manifest.webmanifest", "/ikon.svg"];
+const PUBLIC_NAV_PATHS = new Set(["/", "/login", "/offline.html"]);
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -21,16 +22,25 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Navigasi halaman: coba jaringan, kalau gagal pakai cache / halaman offline.
+  // Navigasi halaman: hanya cache rute publik/shell agar halaman terautentikasi tidak bocor di perangkat bersama.
   if (req.mode === "navigate") {
+    const canCacheNav = PUBLIC_NAV_PATHS.has(url.pathname);
     event.respondWith(
       fetch(req)
         .then((res) => {
-          const salin = res.clone();
-          caches.open(CACHE).then((c) => c.put(req, salin));
+          if (canCacheNav && res.ok) {
+            const salin = res.clone();
+            caches.open(CACHE).then((c) => c.put(req, salin));
+          }
           return res;
         })
-        .catch(async () => (await caches.match(req)) ?? (await caches.match("/offline.html")) ?? Response.error()),
+        .catch(async () => {
+          if (canCacheNav) {
+            const cached = await caches.match(req);
+            if (cached) return cached;
+          }
+          return (await caches.match("/offline.html")) ?? Response.error();
+        }),
     );
     return;
   }

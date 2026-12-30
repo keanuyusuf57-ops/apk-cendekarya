@@ -103,6 +103,14 @@ export function progresLokal() {
   return { total, benar, persen: total ? Math.round((benar / total) * 100) : 0 };
 }
 
+function hapusSnapshot(kunci: string, terkirim: Record<string, unknown>[]) {
+  if (typeof window === "undefined" || terkirim.length === 0) return;
+  const sudahTerkirim = new Set(terkirim.map((item) => JSON.stringify(item)));
+  const sisa = baca<Record<string, unknown>[]>(kunci, []).filter((item) => !sudahTerkirim.has(JSON.stringify(item)));
+  if (sisa.length === 0) window.localStorage.removeItem(kunci);
+  else tulis(kunci, sisa);
+}
+
 export async function sinkronkan(): Promise<Record<string, unknown> | null> {
   if (typeof navigator !== "undefined" && !navigator.onLine) return null;
   const latihan = baca<Record<string, unknown>[]>(KUNCI_ANTRE_LATIHAN, []);
@@ -116,8 +124,9 @@ export async function sinkronkan(): Promise<Record<string, unknown> | null> {
   });
   if (!res.ok) return null;
   const data = (await res.json()) as Record<string, unknown>;
-  window.localStorage.removeItem(KUNCI_ANTRE_LATIHAN);
-  window.localStorage.removeItem(KUNCI_ANTRE_UJIAN);
-  window.localStorage.removeItem(KUNCI_ANTRE_ACARA);
+  // Hapus hanya item yang ikut terkirim pada batch ini agar antrean baru selama fetch tidak hilang.
+  hapusSnapshot(KUNCI_ANTRE_LATIHAN, latihan);
+  hapusSnapshot(KUNCI_ANTRE_UJIAN, ujian);
+  hapusSnapshot(KUNCI_ANTRE_ACARA, acara);
   return data;
 }

@@ -137,7 +137,7 @@ export async function rlsStatus(): Promise<{ table: string; policies: string[]; 
     join pg_namespace n on n.oid = c.relnamespace
     left join pg_policy p on p.polrelid = c.oid
     where n.nspname = 'public' and c.relkind = 'r' and c.relname in ('tenants', ${sql.raw(`'${TENANT_TABLES.join("','")}'`)})
-    group by c.relname, c.relrowsecurity
+    group by c.relname, c.relrowsecurity, c.relforcerowsecurity
     order by c.relname
   `)) as unknown as { rows: { table: string; policies: string[]; forced: boolean }[] };
   return res.rows;

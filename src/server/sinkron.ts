@@ -98,6 +98,8 @@ export async function POST(request: Request) {
         if (!attemptId || !["pindah_tab", "keluar_fullscreen", "kembali_fullscreen"].includes(type)) continue;
         const attempt = (await tx.select().from(examAttempts).where(eq(examAttempts.id, attemptId)).limit(1))[0];
         if (!attempt || attempt.studentId !== session.id) continue;
+        const rawOccurredAt = item.occurredAt ? new Date(str(item.occurredAt)) : null;
+        const occurredAt = rawOccurredAt && !Number.isNaN(rawOccurredAt.getTime()) ? rawOccurredAt : new Date();
         await tx.insert(examEvents).values({
           tenantId: session.tenantId,
           examId: attempt.examId,
@@ -105,7 +107,7 @@ export async function POST(request: Request) {
           studentId: session.id,
           type,
           detail: str(item.detail, "").slice(0, 200),
-          occurredAt: item.occurredAt ? new Date(str(item.occurredAt)) : new Date(),
+          occurredAt,
         });
         hasil.acaraTersimpan = (hasil.acaraTersimpan as number) + 1;
       }
