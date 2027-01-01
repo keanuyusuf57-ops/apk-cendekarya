@@ -34,6 +34,18 @@ export function Tutor({
   const kotak = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    let aktif = true;
+    api("/api/tutor")
+      .then((d) => {
+        if (aktif && (d.mode === "model" || d.mode === "demo")) setMode(d.mode);
+      })
+      .catch(() => undefined);
+    return () => {
+      aktif = false;
+    };
+  }, []);
+
+  useEffect(() => {
     kotak.current?.scrollTo({ top: kotak.current.scrollHeight, behavior: "smooth" });
   }, [pesan]);
 
@@ -118,11 +130,12 @@ export function Tutor({
 
   return (
     <Card>
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-sm font-bold">Agen Mentor · Tutor Pembimbing</h3>
-        <div className="flex items-center gap-1">
-          <Badge warna={mode === "model" ? "indigo" : "kuning"}>{mode === "model" ? "Mode Model" : "Mode Demo"}</Badge>
-          <Badge warna="abu">Tahap {tahap + 1}</Badge>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <Badge warna={mode === "model" ? "hijau" : "kuning"}>{mode === "model" ? "Mode Model asli" : "Mode Demo"}</Badge>
+          <Badge warna="abu">Tahap {tahap + 1}/5</Badge>
+          {sisaKuota !== null ? <Badge warna="indigo">Kuota {sisaKuota}/10</Badge> : null}
         </div>
       </div>
       <p className="mt-1 text-xs text-slate-600">
@@ -138,7 +151,7 @@ export function Tutor({
       {terjaga ? <div className="mt-2"><Info>{terjaga}</Info></div> : null}
       {gagal ? <div className="mt-2"><Gagal pesan={gagal} /></div> : null}
 
-      <div ref={kotak} className="mt-3 max-h-80 space-y-2 overflow-y-auto rounded-xl buku border border-slate-200 p-3">
+      <div ref={kotak} className="mt-3 max-h-96 space-y-2.5 overflow-y-auto rounded-xl buku border border-slate-200 p-3.5">
         {!pesan.length ? (
           <p className="text-xs text-slate-600">
             Tulis apa yang sudah kamu coba, bagian mana yang belum paham. Contoh: &quot;Saya sudah mengurangkan 3/4 -

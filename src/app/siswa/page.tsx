@@ -77,6 +77,51 @@ export default function BerandaSiswa() {
       {pesan ? <Card className="bg-emerald-50">{pesan}</Card> : null}
       {memuat ? <Memuat /> : null}
 
+      <Card className="bg-gradient-to-br from-slate-50 to-white">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h1 className="text-xl font-bold text-slate-900">Ruang Belajar Siswa</h1>
+            <p className="mt-1 text-xs text-slate-600">
+              Lanjutkan belajar sedikit demi sedikit. Tutor AI siap membimbing tanpa membocorkan jawaban.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2 text-xs font-semibold">
+            <span className="rounded-full bg-slate-100 px-3 py-1.5 text-slate-700">{kelas.length} kelas aktif</span>
+            <span className={`rounded-full px-3 py-1.5 ${tugasBelum.length ? "bg-amber-100 text-amber-900" : "bg-emerald-100 text-emerald-800"}`}>
+              {tugasBelum.length} tugas belum dikirim
+            </span>
+            <span className="rounded-full bg-indigo-100 px-3 py-1.5 text-indigo-800">{ujianTersedia.length} ujian aktif</span>
+          </div>
+        </div>
+      </Card>
+
+      <div className="grid gap-3 sm:grid-cols-3">
+        <Link href="/siswa/asisten-belajar" className="rounded-xl border border-[#1f45c4] bg-[#1f45c4] p-4 text-white shadow-sm hover:bg-[#19379e]">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold opacity-90">Pendampingan</span>
+            <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15a4 4 0 01-4 4H8l-5 3V7a4 4 0 014-4h10a4 4 0 014 4z" /></svg>
+          </div>
+          <p className="mt-2 text-base font-bold">Asisten Belajar</p>
+          <p className="mt-1 text-xs opacity-90">Tanya petunjuk bertahap, bukan jawaban instan.</p>
+        </Link>
+        <Link href="/siswa/belajar" className="card p-4 hover:shadow-md">
+          <div className="flex items-center justify-between text-slate-600">
+            <span className="text-xs font-semibold">Mode Offline</span>
+            <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5 text-indigo-700" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 4h7v16H4zM13 4h7v16h-7z" /></svg>
+          </div>
+          <p className="mt-2 text-base font-bold">Materi &amp; latihan</p>
+          <p className="mt-1 text-xs text-slate-600">Bisa diunduh untuk dibuka tanpa internet.</p>
+        </Link>
+        <Link href="/siswa/progres" className="card p-4 hover:shadow-md">
+          <div className="flex items-center justify-between text-slate-600">
+            <span className="text-xs font-semibold">Evaluasi</span>
+            <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5 text-emerald-800" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 20V10M12 20V4M20 20v-7" /></svg>
+          </div>
+          <p className="mt-2 text-base font-bold">Progres &amp; topik lemah</p>
+          <p className="mt-1 text-xs text-slate-600">Nilai latihan, ujian, dan topik yang perlu diulang.</p>
+        </Link>
+      </div>
+
       <Card>
         <Judul sub="Kelas ditemukan lewat kode dari gurumu.">Kelas saya</Judul>
         {!kelas.length && !memuat ? <Kosong pesan="Belum tergabung di kelas. Masukkan kode kelas dari gurumu." /> : null}
@@ -99,24 +144,6 @@ export default function BerandaSiswa() {
           </Button>
         </div>
       </Card>
-
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Link href="/siswa/belajar" className="card p-4 hover:shadow-md">
-          <p className="text-2xl">📚</p>
-          <p className="mt-1 text-sm font-bold">Materi & latihan</p>
-          <p className="text-xs text-slate-600">Bisa diunduh untuk dibuka tanpa internet. Tutor AI bertahap.</p>
-        </Link>
-        <Link href="/siswa/progres" className="card p-4 hover:shadow-md">
-          <p className="text-2xl">📈</p>
-          <p className="mt-1 text-sm font-bold">Progres & topik lemah</p>
-          <p className="text-xs text-slate-600">Nilai latihan, nilai ujian, dan topik yang perlu dilatih lagi.</p>
-        </Link>
-        <Link href="/siswa/asisten-belajar" className="card p-4 hover:shadow-md">
-          <p className="text-2xl">💬</p>
-          <p className="mt-1 text-sm font-bold">Asisten Belajar</p>
-          <p className="text-xs text-slate-600">Tanya petunjuk, buat draf soal, atau jelajahi budaya dan buku.</p>
-        </Link>
-      </div>
 
       <Card>
         <Judul sub="Kumpulkan sebelum tenggat. Bisa diubah selama tenggat belum lewat.">Tugas</Judul>

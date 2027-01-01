@@ -118,27 +118,27 @@ export function AppShell({
   };
 
   return (
-    <div className="mx-auto min-h-screen w-full max-w-3xl pb-6">
+    <div className="mx-auto min-h-screen w-full max-w-5xl pb-24 sm:pb-8">
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
-        <div className="flex items-center gap-2 px-3 py-2">
-          <Link href={navItems[0].href} className="flex items-center gap-2">
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-indigo-700 text-sm font-bold text-white">C</span>
+        <div className="flex items-center gap-2 px-3 py-2.5 sm:px-4">
+          <Link href={navItems[0].href} className="flex items-center gap-2.5">
+            <span className="grid h-9 w-9 place-items-center rounded-xl bg-[#1f45c4] text-sm font-extrabold text-[#ffd84d] shadow-sm">C</span>
             <span className="text-sm font-bold leading-tight">
               Cendekarya
               <span className="block text-[11px] font-medium text-slate-500">{sekolah}</span>
             </span>
           </Link>
-          <div className="ml-auto flex items-center gap-1">
+          <div className="ml-auto flex items-center gap-1.5">
             <button
               onClick={ubahUkuran}
-              className="rounded-lg border border-slate-300 px-2 py-1 text-xs font-semibold text-slate-700"
+              className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-semibold text-slate-700"
               aria-label="Perbesar teks"
             >
               Aa {ukuran === "normal" ? "" : ukuran === "besar" ? "+" : "++"}
             </button>
             <button
               onClick={() => setMenu((m) => !m)}
-              className="grid h-11 w-11 place-items-center rounded-lg border border-slate-300 sm:hidden"
+              className="grid h-10 w-10 place-items-center rounded-lg border border-slate-300 sm:hidden"
               aria-label="Menu"
               aria-expanded={menu}
               aria-controls="menu-hp"
@@ -146,7 +146,7 @@ export function AppShell({
               <Ikon d={menu ? "M6 6l12 12M18 6L6 18" : "M4 6h16M4 12h16M4 18h16"} />
             </button>
             <span
-              className={`rounded-lg px-2 py-1 text-[11px] font-semibold ${
+              className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${
                 online ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-900"
               }`}
             >
@@ -154,7 +154,7 @@ export function AppShell({
             </span>
           </div>
         </div>
-        <div className="flex items-center gap-2 px-3 pb-2 text-xs text-slate-600">
+        <div className="flex flex-wrap items-center gap-2 px-3 pb-2 text-xs text-slate-600 sm:px-4">
           <span className="font-semibold text-slate-800">{nama}</span>
           <span className="rounded-full bg-slate-100 px-2 py-0.5 capitalize">{role}</span>
           <span
@@ -217,9 +217,32 @@ export function AppShell({
           </nav>
         ) : null}
       </header>
-      <main key={versi} id="utama" className="px-3 py-3">
+      <main key={versi} id="utama" className="px-3 py-4 sm:px-4">
         {children}
       </main>
+      <nav
+        aria-label="Navigasi cepat"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 backdrop-blur sm:hidden"
+      >
+        <div className="mx-auto grid max-w-lg grid-flow-col auto-cols-fr gap-1 px-2 py-1.5">
+          {navItems.slice(0, 4).map((item) => {
+            const aktif = pathname === item.href || (item.href !== navItems[0].href && pathname.startsWith(item.href + "/"));
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={aktif ? "page" : undefined}
+                className={`flex min-h-11 flex-col items-center justify-center rounded-xl px-1 py-1 text-[11px] font-semibold ${
+                  aktif ? "bg-amber-300 text-[#14213d]" : "text-slate-600"
+                }`}
+              >
+                <Ikon d={item.ikon} />
+                <span className="mt-0.5 truncate max-w-full">{item.label.split(" ")[0]}</span>
+              </Link>
+            );
+          })}
+        </div>
+      </nav>
     </div>
   );
 }
